@@ -1,20 +1,12 @@
-import { APP_TIME_ZONE, TIME_LOCALE } from "@/constants/time";
 import { locationEnv } from "@/config/env.server";
 import { auth } from "@/auth";
 import SignOutButton from "@/features/auth/components/SignOutButton";
-
-const formatCurrentTime = (): string =>
-  new Intl.DateTimeFormat(TIME_LOCALE, {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-    timeZone: APP_TIME_ZONE,
-    timeZoneName: "short",
-  }).format(new Date());
+import LiveTimeLabel from "@/components/common/LiveTimeLabel";
+import { formatTimeLabel } from "@/utils/date/formatTimeLabel";
 
 export default async function Header() {
   const session = await auth();
-  const timeLabel = formatCurrentTime();
+  const initialTimeLabel = formatTimeLabel(new Date());
 
   return (
     <header className="mb-16 w-full flex flex-col gap-4">
@@ -30,9 +22,7 @@ export default async function Header() {
         <p>
           {`\u{1F4CD}`} {locationEnv.label}
         </p>
-        <span className="text-sm" suppressHydrationWarning>
-          {timeLabel}
-        </span>
+        <LiveTimeLabel initialLabel={initialTimeLabel} className="text-sm" />
       </div>
     </header>
   );
