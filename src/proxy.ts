@@ -1,10 +1,26 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { AUTH_ROUTES } from "@/constants/auth";
+import { MAINTENANCE_MODE, MAINTENANCE_ROUTE } from "@/constants/maintenance";
 
 export default auth((req) => {
   const { pathname } = req.nextUrl;
   const isAuthenticated = !!req.auth;
+
+  if (MAINTENANCE_MODE) {
+    if (pathname.startsWith("/api/auth")) {
+      return NextResponse.next();
+    }
+
+    if (pathname !== MAINTENANCE_ROUTE) {
+      const maintenanceUrl = req.nextUrl.clone();
+      maintenanceUrl.pathname = MAINTENANCE_ROUTE;
+      maintenanceUrl.search = "";
+      return NextResponse.redirect(maintenanceUrl);
+    }
+
+    return NextResponse.next();
+  }
 
   // Sign-in page: redirect authenticated users to home
   if (pathname === AUTH_ROUTES.signIn) {
